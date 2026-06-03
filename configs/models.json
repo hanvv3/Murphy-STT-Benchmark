@@ -1,0 +1,90 @@
+{
+  "models": [
+    {
+      "id": "whisper-large-v3-turbo-local",
+      "provider": "faster_whisper",
+      "model": "large-v3-turbo",
+      "language": "auto",
+      "prompt": "Transcribe verbatim. Preserve broken English, false starts, repeated words, and Korean/English code-switching. Do not correct grammar.",
+      "options": {
+        "device": "cuda",
+        "compute_type": "float16",
+        "beam_size": 1,
+        "word_timestamps": true
+      }
+    },
+    {
+      "id": "whisper-large-v3-turbo-cpu",
+      "provider": "faster_whisper",
+      "model": "large-v3-turbo",
+      "language": "auto",
+      "prompt": "Transcribe verbatim. Preserve broken English, false starts, repeated words, and Korean/English code-switching. Do not correct grammar.",
+      "options": {
+        "device": "cpu",
+        "compute_type": "int8",
+        "beam_size": 1,
+        "word_timestamps": true
+      }
+    },
+    {
+      "id": "gpt-4o-mini-transcribe",
+      "provider": "openai",
+      "model": "gpt-4o-mini-transcribe",
+      "language": "auto",
+      "prompt": "Transcribe the audio verbatim. Preserve broken English and do not rewrite it into corrected grammar.",
+      "options": {}
+    },
+    {
+      "id": "gpt-4o-transcribe",
+      "provider": "openai",
+      "model": "gpt-4o-transcribe",
+      "language": "auto",
+      "prompt": "Transcribe the audio verbatim. Preserve broken English and do not rewrite it into corrected grammar.",
+      "options": {}
+    },
+    {
+      "id": "azure-pronunciation",
+      "provider": "azure",
+      "model": "speech-sdk-pronunciation-assessment",
+      "language": "en-US",
+      "prompt": null,
+      "options": {
+        "grading_system": "HundredMark",
+        "granularity": "Phoneme",
+        "phoneme_alphabet": "IPA"
+      }
+    },
+    {
+      "id": "parakeet-tdt-0.6b-v2",
+      "provider": "transformers",
+      "model": "nvidia/parakeet-tdt-0.6b-v2",
+      "language": "en",
+      "prompt": null,
+      "options": {
+        "device": "cuda",
+        "trust_remote_code": true
+      }
+    },
+    {
+      "id": "cohere-transcribe-03-2026",
+      "provider": "transformers",
+      "model": "CohereLabs/cohere-transcribe-03-2026",
+      "language": "auto",
+      "prompt": "Transcribe verbatim. Preserve broken English and Korean/English code-switching.",
+      "options": {
+        "device": "cuda",
+        "trust_remote_code": true
+      }
+    },
+    {
+      "id": "korean-wav2vec2-xlsr",
+      "provider": "transformers",
+      "model": "kresnik/wav2vec2-large-xlsr-korean",
+      "language": "ko",
+      "prompt": null,
+      "options": {
+        "device": "cuda"
+      }
+    }
+  ]
+}

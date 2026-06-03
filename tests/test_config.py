@@ -1,0 +1,79 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from stt_bench.config import load_model_specs, select_model_specs
+
+
+class ConfigTest(unittest.TestCase):
+    def test_loads_model_specs_from_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "models.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "models": [
+                            {
+                                "id": "local",
+                                "provider": "faster_whisper",
+                                "model": "large-v3-turbo",
+                                "language": "en",
+                                "prompt": "verbatim",
+                                "options": {"device": "cuda"},
+                            }
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            specs = load_model_specs(path)
+
+        self.assertEqual(specs[0].id, "local")
+        self.assertEqual(specs[0].provider, "faster_whisper")
+        self.assertEqual(specs[0].options["device"], "cuda")
+
+    def test_selects_requested_models_in_requested_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "models.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "models": [
+                            {"id": "a", "provider": "openai", "model": "gpt-4o-mini-transcribe"},
+                            {"id": "b", "provider": "openai", "model": "gpt-4o-transcribe"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            specs = load_model_specs(path)
+
+            selected = select_model_specs(specs, ["b", "a"])
+
+        self.assertEqual([spec.id for spec in selected], ["b", "a"])
+
+    def test_raises_for_unknown_model_id(self):
+        specs = load_model_specs.from_data(
+            {"models": [{"id": "a", "provider": "openai", "model": "gpt-4o-mini-transcribe"}]}
+        )
+
+        with self.assertRaises(ValueError):
+            select_model_specs(specs, ["missing"])
+
+    def test_default_config_includes_cpu_whisper_for_non_cuda_machines(self):
+        specs = load_model_specs(Path(__file__).resolve().parents[1] / "configs" / "models.json")
+
+        selected = select_model_specs(specs, ["whisper-large-v3-turbo-cpu"])[0]
+
+        self.assertEqual(selected.provider, "faster_whisper")
+        self.assertEqual(selected.options["device"], "cpu")
+        self.assertEqual(selected.options["compute_type"], "int8")
+
+
+if __name__ == "__main__":
+    unittest.main()
