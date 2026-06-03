@@ -1,6 +1,7 @@
 import json
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -73,6 +74,61 @@ class ConfigTest(unittest.TestCase):
         self.assertEqual(selected.provider, "faster_whisper")
         self.assertEqual(selected.options["device"], "cpu")
         self.assertEqual(selected.options["compute_type"], "int8")
+
+    def test_default_config_sets_cohere_language_because_model_has_no_auto_detection(self):
+        specs = load_model_specs(Path(__file__).resolve().parents[1] / "configs" / "models.json")
+
+        selected = select_model_specs(specs, ["cohere-transcribe-03-2026"])[0]
+
+        self.assertEqual(selected.provider, "transformers")
+        self.assertEqual(selected.language, "en")
+
+    def test_hf_extra_includes_cohere_transformers_dependencies(self):
+        pyproject = tomllib.loads(
+            (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+        )
+        dependencies = pyproject["project"]["dependencies"]
+        extras = pyproject["project"]["optional-dependencies"]
+        hf_packages = {_package_name(requirement) for requirement in extras["hf"]}
+        all_packages = {_package_name(requirement) for requirement in extras["all"]}
+
+        expected = {
+            "accelerate",
+            "huggingface_hub",
+            "librosa",
+            "protobuf",
+            "sentencepiece",
+            "soundfile",
+            "torch",
+            "transformers",
+        }
+        self.assertTrue(expected.issubset(hf_packages))
+        self.assertTrue(expected.issubset(all_packages))
+        self.assertNotIn("librosa", {_package_name(requirement) for requirement in dependencies})
+
+    def test_torch_uses_cuda_pytorch_index_on_windows_and_linux(self):
+        pyproject = tomllib.loads(
+            (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+        )
+
+        torch_sources = pyproject["tool"]["uv"]["sources"]["torch"]
+        indexes = {index["name"]: index for index in pyproject["tool"]["uv"]["index"]}
+
+        self.assertIn(
+            {
+                "index": "pytorch-cu130",
+                "marker": "sys_platform == 'linux' or sys_platform == 'win32'",
+            },
+            torch_sources,
+        )
+        self.assertEqual(indexes["pytorch-cu130"]["url"], "https://download.pytorch.org/whl/cu130")
+        self.assertTrue(indexes["pytorch-cu130"]["explicit"])
+
+
+def _package_name(requirement: str) -> str:
+    for separator in ("[", "<", ">", "=", "!", "~", ";"):
+        requirement = requirement.split(separator, 1)[0]
+    return requirement.strip().replace("-", "_")
 
 
 if __name__ == "__main__":

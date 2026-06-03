@@ -5,7 +5,7 @@
       "provider": "faster_whisper",
       "model": "large-v3-turbo",
       "language": "auto",
-      "prompt": "Transcribe verbatim. Preserve broken English, false starts, repeated words, and Korean/English code-switching. Do not correct grammar.",
+      "prompt": "Transcribe verbatim. Preserve broken English, false starts, repeated words, and cross-language (Korean/English) code-switching. Do not correct grammar.",
       "options": {
         "device": "cuda",
         "compute_type": "float16",
@@ -69,8 +69,8 @@
       "id": "cohere-transcribe-03-2026",
       "provider": "transformers",
       "model": "CohereLabs/cohere-transcribe-03-2026",
-      "language": "auto",
-      "prompt": "Transcribe verbatim. Preserve broken English and Korean/English code-switching.",
+      "language": "en",
+      "prompt": null,
       "options": {
         "device": "cuda",
         "trust_remote_code": true

@@ -17,6 +17,7 @@ DEFAULT_CONFIG = Path("configs/models.json")
 
 
 def main(argv: list[str] | None = None) -> int:
+    configure_stdio()
     load_dotenv()
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -36,6 +37,13 @@ def main(argv: list[str] | None = None) -> int:
 
     parser.print_help()
     return 1
+
+
+def configure_stdio(stdout=sys.stdout, stderr=sys.stderr) -> None:
+    for stream in (stdout, stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure:
+            reconfigure(errors="replace")
 
 
 def build_parser() -> argparse.ArgumentParser:
